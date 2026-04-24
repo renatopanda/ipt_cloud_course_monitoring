@@ -1,0 +1,27 @@
+# grafana-datasources.yaml — Auto-provision Grafana data sources
+# Deployed to: /etc/grafana/provisioning/datasources/ds.yaml
+# Grafana reads this on startup — no manual configuration needed
+
+apiVersion: 1
+
+datasources:
+  # ── Prometheus (default) ───────────────────────────────────────────────────
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: GET
+
+  # ── Loki ──────────────────────────────────────────────────────────────────
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://localhost:3100
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 1000

@@ -1,0 +1,61 @@
+# alert_rules.yml — Prometheus alert rules for CNV demo
+# Deployed to: /etc/prometheus/alert_rules.yml on monitor VM
+
+groups:
+  - name: infrastructure
+    interval: 30s
+    rules:
+      # ── Node availability ────────────────────────────────────────────────
+      - alert: NodeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node {{ $labels.instance }} is unreachable"
+          description: >
+            The target {{ $labels.instance }} (job: {{ $labels.job }})
+            has been unreachable for more than 1 minute.
+
+      # ── High CPU load ─────────────────────────────────────────────────────
+      - alert: HighCPULoad
+        expr: >
+          100 - (avg by(instance) (
+            rate(node_cpu_seconds_total{mode="idle"}[5m])
+          ) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on {{ $labels.instance }}"
+          description: >
+            CPU usage on {{ $labels.instance }} is
+            {{ $value | printf "%.0f" }}% (threshold: 85%).
+
+      # ── Low disk space ────────────────────────────────────────────────────
+      - alert: DiskSpaceLow
+        expr: >
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}
+           / node_filesystem_size_bytes) * 100 < 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: >
+            Only {{ $value | printf "%.0f" }}% free on
+            {{ $labels.instance }} ({{ $labels.mountpoint }}).
+
+      # ── Low memory ───────────────────────────────────────────────────────
+      - alert: LowMemory
+        expr: >
+          (node_memory_MemAvailable_bytes
+           / node_memory_MemTotal_bytes) * 100 < 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low memory on {{ $labels.instance }}"
+          description: >
+            Only {{ $value | printf "%.0f" }}% memory available
+            on {{ $labels.instance }}.

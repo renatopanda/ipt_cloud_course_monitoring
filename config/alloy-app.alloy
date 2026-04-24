@@ -1,0 +1,50 @@
+// alloy-app.alloy — Grafana Alloy configuration for app1 (Alpine)
+// Deployed to: /etc/alloy/config.alloy on app1 VM
+// Ships nginx access and error logs to Loki on the monitor VM
+
+// ─── Discover nginx log files ─────────────────────────────────────────────
+local.file_match "nginx_logs" {
+  path_targets = [
+    {
+      "__path__" = "/var/log/nginx/access.log",
+      "job"      = "nginx",
+      "log_type" = "access",
+      "instance" = "app1",
+    },
+    {
+      "__path__" = "/var/log/nginx/error.log",
+      "job"      = "nginx",
+      "log_type" = "error",
+      "instance" = "app1",
+    },
+  ]
+}
+
+// ─── Read and tail the log files ─────────────────────────────────────────
+loki.source.file "nginx_logs" {
+  targets    = local.file_match.nginx_logs.targets
+  forward_to = [loki.write.monitor.receiver]
+}
+
+// ─── Discover Alpine system log (/var/log/messages via busybox syslogd) ────
+local.file_match "system_logs" {
+  path_targets = [
+    {
+      "__path__" = "/var/log/messages",
+      "job"      = "system",
+      "instance" = "app1",
+    },
+  ]
+}
+
+loki.source.file "system_logs" {
+  targets    = local.file_match.system_logs.targets
+  forward_to = [loki.write.monitor.receiver]
+}
+
+// ─── Ship logs to Loki on the monitor VM ─────────────────────────────────
+loki.write "monitor" {
+  endpoint {
+    url = "http://192.168.56.20:3100/loki/api/v1/push"
+  }
+}

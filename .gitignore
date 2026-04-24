@@ -1,0 +1,82 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Vagrant
+.vagrant/
+*.box
+
+# Logs
+*.log
+logs/
+
+# Shell history
+*.history
+
+# Editor directories and files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Backup files
+*.bak
+*.tmp
+
+# Node modules (if any JS tooling is used)
+node_modules/
+
+# Ignore secrets and credentials
+*.env
+.env*
+secrets/
+
+# Ignore compiled binaries
+*.out
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Ignore tarballs and archives
+*.tar
+*.gz
+*.zip
+*.tgz
+*.7z
+
+# Ignore monitoring tool outputs
+*.db
+*.sqlite
+*.rdb
+
+# Ignore Grafana session and provisioning cache
+provisioning/
+sessions/
+
+# Ignore custom scripts output
+*.pid
+*.pidfile
+
+# Ignore temporary files
+/tmp/
+
+# Ignore coverage and test output
+coverage/
+*.lcov
+
+# Ignore system files
+Desktop.ini
+
+# Ignore Alloy, Prometheus, Loki, Grafana, Alertmanager runtime files
+*.tsdb
+*.wal
+*.snap
+*.sst
+*.ldb
+*.tmp

@@ -1,0 +1,47 @@
+# prometheus.yml — Prometheus configuration for CNV demo
+# Deployed to: /etc/prometheus/prometheus.yml on monitor VM
+
+global:
+  scrape_interval: 15s # How often to scrape targets
+  evaluation_interval: 15s # How often to evaluate alert rules
+  scrape_timeout: 10s
+
+# Alert rules files
+rule_files:
+  - "alert_rules.yml"
+
+# Alertmanager connection
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "localhost:9093"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Monitor node system metrics (the monitoring VM itself)
+  - job_name: "node_monitor"
+    static_configs:
+      - targets: ["localhost:9100"]
+        labels:
+          instance: "monitor"
+          env: "demo"
+
+  # App node 1 — Alpine VM
+  - job_name: "node_app1"
+    static_configs:
+      - targets: ["192.168.56.10:9100"]
+        labels:
+          instance: "app1"
+          env: "demo"
+
+  # Loki metrics (optional — shows Loki's own health)
+  - job_name: "loki"
+    static_configs:
+      - targets: ["localhost:3100"]
+        labels:
+          instance: "monitor"
